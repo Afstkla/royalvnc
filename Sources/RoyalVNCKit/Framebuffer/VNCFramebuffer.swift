@@ -207,9 +207,16 @@ public extension VNCFramebuffer {
 		lockSurfaceReadOnly()
 		defer { unlockSurfaceReadOnly() }
 		
+		// Mac Catalyst's CIImage(ioSurface:) overload takes the toll-free-bridged
+		// IOSurfaceRef, while iOS takes the IOSurface class. Bridge for Catalyst.
+#if targetEnvironment(macCatalyst)
+		let image = CIImage(ioSurface: unsafeBitCast(surface, to: IOSurfaceRef.self),
+							options: ciImageOptions)
+#else
 		let image = CIImage(ioSurface: surface,
 							options: ciImageOptions)
-		
+#endif
+
 		return image
 	}
 #endif
